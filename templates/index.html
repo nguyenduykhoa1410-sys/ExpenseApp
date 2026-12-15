@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Sổ chi tiêu cơ bản</title>
+    <meta name="author" content="NguyenDuyKhoa">
+    <style>
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            max-width: 700px;
+            margin: 30px auto;
+            padding: 0 16px;
+            background: #f8fafc;
+            color: #1e293b;
+        }
+
+        h2 {
+            color: #0f172a;
+            margin-bottom: 16px;
+        }
+
+        .summary {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .box {
+            flex: 1;
+            padding: 14px;
+            border-radius: 10px;
+            border: 1.5px solid;
+        }
+
+        .thu {
+            background: #ecfdf5;
+            border-color: #34d399;
+            color: #065f46;
+        }
+
+        .chi {
+            background: #fff1f2;
+            border-color: #fb7185;
+            color: #9f1239;
+        }
+
+        .du {
+            background: #eff6ff;
+            border-color: #60a5fa;
+            color: #1e40af;
+        }
+
+        form.row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        input, select, button {
+            padding: 9px 12px;
+            font-size: 14px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+        }
+
+        button {
+            cursor: pointer;
+            font-weight: 600;
+            border: none;
+        }
+
+        .btn-add {
+            background: #10b981;
+            color: #fff;
+        }
+
+        .btn-del {
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 6px 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th {
+            background: #e2e8f0;
+            padding: 10px;
+            text-align: left;
+        }
+
+        td {
+            border-bottom: 1px solid #f1f5f9;
+            padding: 9px 10px;
+        }
+
+        .tag-thu {
+            background: #dcfce7;
+            color: #15803d;
+            padding: 3px 8px;
+            border-radius: 99px;
+            font-weight: 600;
+        }
+
+        .tag-chi {
+            background: #ffedd5;
+            color: #c2410c;
+            padding: 3px 8px;
+            border-radius: 99px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>💰 Sổ chi tiêu cơ bản</h2>
+
+    <div class="summary">
+        <div class="box thu">Tổng thu: <strong>{{ total_income }} đ</strong></div>
+        <div class="box chi">Tổng chi: <strong>{{ total_expenses }} đ</strong></div>
+        <div class="box du">Số dư: <strong>{{ balance }} đ</strong></div>
+    </div>
+
+    <form class="row" action="{{ url_for('add') }}" method="POST">
+        <input type="text" name="title" placeholder="Nội dung (VD: Ăn sáng)" required style="flex: 2;">
+        <input type="number" name="amount" placeholder="Số tiền" min="1" required style="flex: 1;">
+        <select name="tx_type">
+            <option value="expense">Chi</option>
+            <option value="income">Thu</option>
+        </select>
+        <button type="submit" class="btn-add">Thêm</button>
+    </form>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Nội dung</th>
+                <th>Loại</th>
+                <th>Số tiền</th>
+                <th>Xóa</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for tx in items %}
+            <tr>
+                <td>{{ tx.title }}</td>
+                <td>
+                    <span class="{{ 'tag-chi' if tx.tx_type == 'expense' else 'tag-thu' }}">
+                        {{ 'Chi' if tx.tx_type == 'expense' else 'Thu' }}
+                    </span>
+                </td>
+                <td><strong>{{ tx.amount }} đ</strong></td>
+                <td>
+                    <form action="{{ url_for('delete', item_id=tx.id) }}" method="POST" style="display: inline;">
+                        <button type="submit" class="btn-del">Xóa</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4">Không có giao dịch nào</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>
+<!--
+SELECT * FROM transactions; 
+DELETE FROM sqlite_sequence WHERE name = 'transactions'; -->
